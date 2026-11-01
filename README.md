@@ -106,10 +106,17 @@ rebuild the system first on a work machine.
 
 ```
 .
-├── flake.nix               # Defines system and home-manager outputs
+├── flake.nix               # Outputs; each variant is the list of modules it imports
+├── lib/
+│   └── import-dir.nix      # importDir: every module in a directory, for `imports`
 ├── system/
 │   ├── configuration.nix   # System-wide config (sudo required to apply)
-│   └── work.nix            # Work toggle: hostname, docker, keyboard
+│   └── nix-ld.nix          # Libraries for pip-installed native binaries
+├── hosts/
+│   └── nixos-work/         # The work laptop: hostname, keyd Copilot-key remap
+├── work/                   # Work role, imported only by the *-work outputs
+│   ├── system.nix          # docker
+│   └── home/               # Same layout as home-manager/: packages.nix + packages/, shell/
 └── home-manager/           # home.nix auto-imports every subdir and .nix file
     ├── home.nix            # Entry point; maps res/ into ~/.local/res
     ├── packages.nix        # Flat list of user packages
@@ -117,6 +124,5 @@ rebuild the system first on a work machine.
     ├── packages/           # Per-package config (git, kitty, plasma, …)
     ├── scripts/            # Small personal scripts wrapped as packages
     ├── shell/              # zsh, aliases, direnv, zoxide
-    ├── portals/            # xdg-desktop-portal/kwallet ordering fixes
-    └── work/               # Work toggle, same layout: packages.nix + packages/
+    └── portals/            # xdg-desktop-portal/kwallet ordering fixes
 ```

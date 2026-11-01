@@ -10,7 +10,6 @@
       # repo works on any machine — the price is that system rebuilds need
       # --impure. See "Fresh install setup" in the README.
       /etc/nixos/hardware-configuration.nix
-      ./work.nix
       ./nix-ld.nix
     ];
 
@@ -47,7 +46,7 @@
 
   # The hostname selects the flake output: `--flake .` resolves to
   # nixosConfigurations.<hostname>, so `nixos` machines get the personal
-  # profile and `nixos-work` machines (set in work.nix) the work one.
+  # profile and `nixos-work` machines (set in hosts/nixos-work/) the work one.
   networking.hostName = lib.mkDefault "nixos";
 
   # nixos-rebuild switch updates /etc/hostname but NOT the kernel hostname —

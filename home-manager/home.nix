@@ -10,13 +10,10 @@
   # Auto-import every sibling module: subdirectories (via their default.nix)
   # and plain .nix files, so flat modules like packages.nix don't need a
   # directory of their own.
-  imports =
-    let
-      isModule = name: type:
-        type == "directory"
-        || (type == "regular" && lib.hasSuffix ".nix" name && name != "home.nix");
-    in map (name: ./. + "/${name}")
-       (builtins.attrNames (lib.filterAttrs isModule (builtins.readDir ./.)));
+  imports = import ../lib/import-dir.nix { inherit lib; } {
+    dir = ./.;
+    except = [ "home.nix" ];
+  };
 
   home.file = lib.mapAttrs'
     (name: _: lib.nameValuePair ".local/res/${name}" { source = ../res + "/${name}"; })

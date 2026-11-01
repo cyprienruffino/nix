@@ -36,14 +36,14 @@
         config.allowUnfree = true;
       };
 
-      # Build the host, optionally layering extra modules on top. The base build
-      # leaves the work agents off; `nixos-work` opts in by setting the flag.
+      # Build the host, optionally layering extra modules on top. Variants are
+      # selected by what they import, not by flags: the work outputs add the
+      # work/ role and the work laptop's
+      # hosts/ entry; the personal outputs never see any of it.
       mkHost = extraModules: nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs.pkgsKernel = nixpkgs-kernel.legacyPackages.${system};
-        modules = [
-          ./system/configuration.nix
-        ] ++ extraModules;
+        modules = [ ./system/configuration.nix ] ++ extraModules;
       };
 
       # Claude Desktop's flake package, ready to drop into home.packages.
@@ -60,12 +60,15 @@
     in {
       nixosConfigurations = {
         nixos = mkHost [ ];
-        nixos-work = mkHost [ { custom.work.enable = true; } ];
+        nixos-work = mkHost [
+          ./hosts/nixos-work
+          ./work/system.nix
+        ];
       };
 
       homeConfigurations = {
         "cyprien@nixos" = mkHome [ ];
-        "cyprien@nixos-work" = mkHome [ { custom.work.enable = true; } ];
+        "cyprien@nixos-work" = mkHome [ ./work/home ];
       };
     };
 }
