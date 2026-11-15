@@ -50,6 +50,7 @@
     ffmpeg
     ardour
     audacity
+    jellyfin-desktop
     # tuxguitar lives in packages/tuxguitar/ — it needs a dark-theme wrapper
 
     # Apps

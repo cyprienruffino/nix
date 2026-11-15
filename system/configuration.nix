@@ -162,15 +162,6 @@
   # KDE Connect: installs the Plasma app and opens TCP/UDP 1714-1764.
   programs.kdeconnect.enable = true;
 
-  # Jellyfin media server on http://localhost:8096. Runs as cyprien so it can
-  # read media under the home dir; openFirewall exposes it to LAN clients
-  # (TV, phone) on 8096/8920 TCP and 1900/7359 UDP for discovery.
-  services.jellyfin = {
-    enable = true;
-    user = "cyprien";
-    openFirewall = true;
-  };
-
   # Enable zsh system-wide (required to set it as default shell)
   programs.zsh.enable = true;
 
