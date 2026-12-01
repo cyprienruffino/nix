@@ -1,6 +1,4 @@
-# Work-machine configuration: the mandated device agents (each needs a
-# one-time manual enrollment step, documented under "Work agents" in the
-# README) plus fixes for the work laptop hardware.
+# Work-machine configuration: docker plus fixes for the work laptop hardware.
 #
 # This is opt-in: nothing here is active unless `custom.work.enable = true`,
 # which the `nixos-work` flake output sets. A plain `.#nixos` build leaves it off.
@@ -8,7 +6,7 @@
 
 {
   options.custom.work.enable =
-    lib.mkEnableOption "work-machine config: hostname, docker, device agents, keyboard";
+    lib.mkEnableOption "work-machine config: hostname, docker, keyboard";
 
   config = lib.mkIf config.custom.work.enable {
     # Distinct hostname so `--flake .` (no fragment) auto-selects the work
@@ -23,21 +21,6 @@
     # exist on machines without the daemon).
     virtualisation.docker.enable = true;
     users.users."cyprien".extraGroups = [ "docker" ];
-
-    # Kolide device-compliance agent (from the kolide-launcher flake input).
-    # The enrollment secret is deliberately NOT declared here: anything set via
-    # environment.etc ends up world-readable in the nix store, and this repo is
-    # in git. It lives in /etc/kolide-k2/secret, created out of band.
-    services.kolide-launcher.enable = true;
-
-    # Twingate client daemon + the `twingate` CLI.
-    # Enrollment is stored in /etc/twingate, written by `sudo twingate setup`.
-    services.twingate.enable = true;
-
-    # JumpCloud agent (from the jumpcloud-nix flake input — not in nixpkgs).
-    # Enrolls for inventory and device trust, NOT user-login/PAM management.
-    # The connect key lives in /etc/jumpcloud/connect-key, created out of band.
-    services.jumpcloud-agent.enable = true;
 
     # The work laptops ship a QWERTY keyboard, so driving them as AZERTY
     # (services.xserver.xkb.layout = "fr" in configuration.nix) leaves one key

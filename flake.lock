@@ -21,22 +21,6 @@
         "type": "github"
       }
     },
-    "flake-compat": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1767039857,
-        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
-        "owner": "NixOS",
-        "repo": "flake-compat",
-        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "flake-compat",
-        "type": "github"
-      }
-    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -73,48 +57,6 @@
         "owner": "nix-community",
         "ref": "release-26.05",
         "repo": "home-manager",
-        "type": "github"
-      }
-    },
-    "jumpcloud-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1785435933,
-        "narHash": "sha256-jXGhqyGQSajHCoiGkWDamx+Ey4WbrEBEfwLtvv5l2Gg=",
-        "owner": "cyprienruffino",
-        "repo": "jumpcloud-nix",
-        "rev": "c20025469593bb7471dcc128eb74c4051489cbcb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "cyprienruffino",
-        "repo": "jumpcloud-nix",
-        "type": "github"
-      }
-    },
-    "kolide-launcher": {
-      "inputs": {
-        "flake-compat": "flake-compat",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793024670,
-        "narHash": "sha256-OYiry9Tdhsz+RsVImp0ffB/oDBAwe6PyuRNM5AWofHU=",
-        "owner": "kolide",
-        "repo": "nix-agent",
-        "rev": "285ea760206fcd44e6d2b4e5cccb6b5f86b28c03",
-        "type": "github"
-      },
-      "original": {
-        "owner": "kolide",
-        "ref": "main",
-        "repo": "nix-agent",
         "type": "github"
       }
     },
@@ -208,8 +150,6 @@
       "inputs": {
         "claude-desktop": "claude-desktop",
         "home-manager": "home-manager",
-        "jumpcloud-nix": "jumpcloud-nix",
-        "kolide-launcher": "kolide-launcher",
         "nixpkgs": "nixpkgs",
         "nixpkgs-kernel": "nixpkgs-kernel",
         "nixpkgs-unstable": "nixpkgs-unstable",

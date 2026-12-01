@@ -17,16 +17,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    # Kolide's own flake — the launcher is not in nixpkgs.
-    kolide-launcher = {
-      url = "github:kolide/nix-agent/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # JumpCloud agent — not in nixpkgs; packaged in a sibling repo.
-    jumpcloud-nix = {
-      url = "github:cyprienruffino/jumpcloud-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Claude Desktop for Linux — not in nixpkgs. Built against unstable, so
     # follow nixpkgs-unstable rather than our 26.05 pin.
     claude-desktop = {
@@ -35,7 +25,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, nixpkgs-kernel, home-manager, plasma-manager, kolide-launcher, jumpcloud-nix, claude-desktop, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, nixpkgs-kernel, home-manager, plasma-manager, claude-desktop, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -53,8 +43,6 @@
         specialArgs.pkgsKernel = nixpkgs-kernel.legacyPackages.${system};
         modules = [
           ./system/configuration.nix
-          kolide-launcher.nixosModules.kolide-launcher
-          jumpcloud-nix.nixosModules.default
         ] ++ extraModules;
       };
 

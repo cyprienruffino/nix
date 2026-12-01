@@ -6,8 +6,8 @@ Personal NixOS setup managed with flakes and Home Manager.
 - **User changes** (no sudo): `home-manager switch --flake .`
 
 The machine's hostname selects the profile: `nixos` machines get the personal
-profile, `nixos-work` machines the work one (compliance agents, work packages —
-see [Work agents](#work-agents)). The same commands and aliases work everywhere.
+profile, `nixos-work` machines the work one (docker, work packages, keyboard
+fixes). The same commands and aliases work everywhere.
 To move a machine to the other profile, run one explicit rebuild — e.g.
 `sudo nixos-rebuild switch --flake .#nixos-work --impure` — after which the
 bare aliases follow the new hostname (an activation script updates the runtime
@@ -102,83 +102,6 @@ rebuild the system first on a work machine.
 > `git add --intent-to-add -A` before switching, which makes new files visible
 > to the flake without staging their content.
 
-## Work agents
-
-Kolide, Twingate and JumpCloud are enabled declaratively in [`system/work.nix`](system/work.nix),
-but all keep their credentials outside the repo — the nix store is world-readable and
-this repo is in git, so secrets must not be declared in nix. Each needs one manual
-step per machine.
-
-### Kolide
-
-The launcher is not in nixpkgs; it comes from the `kolide-launcher` flake input
-([kolide/nix-agent](https://github.com/kolide/nix-agent)). Drop in the enrollment secret:
-
-```bash
-sudo mkdir -p /etc/kolide-k2
-printf %s '<enrollment-secret>' | sudo tee /etc/kolide-k2/secret
-sudo chmod 600 /etc/kolide-k2/secret
-sudo systemctl restart kolide-launcher
-```
-
-The secret is per-tenant, not per-device. Get it from `/etc/kolide-k2/secret` on an
-existing enrolled Linux/macOS machine, or extract it from the tenant's `.deb`:
-
-```bash
-nix shell nixpkgs#dpkg --command dpkg-deb -x kolide-launcher.deb ./kolide && cat ./kolide/etc/kolide-k2/secret
-```
-
-Check enrollment with `systemctl status kolide-launcher` and
-`journalctl -u kolide-launcher -f`. State lives in `/var/kolide-k2/`.
-
-### JumpCloud
-
-The agent is not in nixpkgs; it comes from the `jumpcloud-nix` flake input
-([cyprienruffino/jumpcloud-nix](https://github.com/cyprienruffino/jumpcloud-nix)) — see
-there for how it works and its scope (enrollment/inventory only, no managed-user login).
-Get the connect key from the admin console under
-[Security → Device Enrollment](https://console.jumpcloud.com/userconsole#/security?tab=deviceEnrollment)
-(click **Generate Command** and copy the `x-connect-key` value), then drop it in and rebuild:
-
-```bash
-sudo mkdir -p /etc/jumpcloud
-printf %s '<connect-key>' | sudo tee /etc/jumpcloud/connect-key
-sudo chmod 600 /etc/jumpcloud/connect-key
-sudo nixos-rebuild switch --flake . --impure
-```
-
-The key rotates, so grab a fresh one; until the device is enrolled the service re-reads it
-on every start, so rotating is just update-the-file + `sudo systemctl restart jcagent`.
-Check enrollment with `systemctl status jcagent` and `journalctl -u jcagent -f`; state
-lives in `/opt/jc/`. The device appears in the console as **Ubuntu 22.04**.
-
-### Twingate
-
-`services.twingate.enable` gives you the daemon plus the `twingate` CLI. Enroll against
-the company network (the `<name>.twingate.com` subdomain), then start it:
-
-```bash
-sudo twingate setup       # asks for the network name, writes /etc/twingate/config.json
-twingate start            # run as your user, not root, to get the desktop auth prompt
-twingate status
-```
-
-`twingate start` opens a browser for SSO. Run it unprivileged: as root you get no
-desktop notification and have to fall back to `twingate-notifier console`.
-
-| Command | What it does |
-|---|---|
-| `twingate start` / `twingate stop` | Connect / disconnect |
-| `twingate status` | Connection state |
-| `twingate resources` | List resources you can reach |
-
-> If internal hostnames ever fail to resolve while Twingate is up, the first
-> suspect is the hardcoded `networking.nameservers` (Quad9) in
-> [`system/configuration.nix`](system/configuration.nix): Twingate needs to
-> intercept DNS to resolve private resources. In practice its interception has
-> always won out, but if it doesn't, drop those and let NetworkManager take DNS
-> from the network.
-
 ## Directory structure
 
 ```
@@ -186,7 +109,7 @@ desktop notification and have to fall back to `twingate-notifier console`.
 ├── flake.nix               # Defines system and home-manager outputs
 ├── system/
 │   ├── configuration.nix   # System-wide config (sudo required to apply)
-│   └── work.nix            # Work toggle: hostname, docker, compliance agents
+│   └── work.nix            # Work toggle: hostname, docker, keyboard
 └── home-manager/           # home.nix auto-imports every subdir and .nix file
     ├── home.nix            # Entry point; maps res/ into ~/.local/res
     ├── packages.nix        # Flat list of user packages
