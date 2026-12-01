@@ -13,8 +13,6 @@
       terraform
       opentofu
       nodejs
-      biome
-      oci-cli
       packer
       kubectl
       kubernetes-helm
@@ -26,20 +24,6 @@
       argocd
       k9s
       stu
-      # Modal CLI (serverless GPU platform) — the python package ships the `modal` binary.
-      # Tests skipped: test/webhook_test.py fails at collection because newer
-      # anyio turns a deprecation warning into an error. Drop the override once
-      # nixpkgs fixes it.
-      (python3Packages.modal.overridePythonAttrs { doCheck = false; })
-      # vector — provides `vector vrl` to validate/test VRL (Vector Remap
-      # Language) programs. See https://vector.dev/docs/reference/vrl/
-      vector
-      # coder CLI — pulled from unstable to match the coder.ops.runwayml.com
-      # server version (26.05 lags several minors behind).
-      pkgsUnstable.coder
-
-      # Work comms.
-      slack
       # IDE launcher. Stable pins a toolbox tarball JetBrains has since pulled
       # from the CDN (404), so take it from unstable.
       pkgsUnstable.jetbrains-toolbox

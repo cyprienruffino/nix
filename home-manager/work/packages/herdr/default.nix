@@ -1,34 +1,19 @@
-# herdr — Runway's internal fork of the herdr agent multiplexer, run from a
-# git checkout (the fork's intended model) rather than a nix package: a
-# nix-built hub embeds no fork build sha and has no checkout to rebuild or
-# cross-build from, so self-update and `herdr host update` (pushing builds to
-# herd pods) refuse to run. Gates itself on the custom.work.enable flag
-# defined in ../../default.nix.
+# herdr — agent multiplexer (github:herdrdev/herdr), the upstream project the
+# retired Runway fork tracked. Unlike the fork (which had to run from a git
+# checkout so its self-updater and `herdr host update` could rebuild it), the
+# upstream binary is a plain package; it ships in nixpkgs-unstable only, so it
+# comes from pkgsUnstable. Gates itself on the custom.work.enable flag defined
+# in ../../default.nix.
 #
-# The binary lives at ~/.local/bin/herdr, built from ~/dev/herdr-fork and
-# updated in place by the fork's self-updater (global menu → "update herdr",
-# which git-pulls master and rebuilds). This module only provides the
-# toolchain that rebuild needs:
-#   - rustup: the checkout pins its rust via rust-toolchain.toml; downloaded
-#     toolchains run thanks to programs.nix-ld in the system config
-#   - gcc: `cc` linker for host builds
-#   - zig 0.15.2 (exactly — builds the vendored libghostty-vt; from unstable,
-#     the same nixpkgs the fork's own devShell pins)
-#
-# cargo-zigbuild (cross-builds the pod binaries `herdr host update` stages
-# and pushes) is deliberately NOT the nixpkgs package: that one is wrapped to
-# force its own zig (0.16), which the vendored libghostty-vt rejects. It is
-# installed with `cargo install cargo-zigbuild` into ~/.cargo/bin, where the
-# fork's PATH fixups look for it, and resolves zig from PATH (the 0.15.2
-# below).
-{ config, lib, pkgs, pkgsUnstable, ... }:
+# NOTE: the old fork binary at ~/.local/bin/herdr shadows this one (PATH puts
+# ~/.local/bin first); delete it to switch over. The fork's build toolchain
+# (rustup, gcc, zig) is gone from here with the checkout model.
+{ config, lib, pkgsUnstable, ... }:
 
 {
   config = lib.mkIf config.custom.work.enable {
     home.packages = [
-      pkgs.gcc
-      pkgs.rustup
-      pkgsUnstable.zig_0_15
+      pkgsUnstable.herdr
     ];
   };
 }
