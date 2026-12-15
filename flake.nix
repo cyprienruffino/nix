@@ -59,16 +59,24 @@
       };
     in {
       nixosConfigurations = {
-        nixos = mkHost [ ];
+        nixos = mkHost [ ./system/laptop.nix ];
         nixos-work = mkHost [
+          ./system/laptop.nix
           ./hosts/nixos-work
           ./work/system.nix
         ];
+        bob = mkHost [ ./hosts/bob ];
       };
 
       homeConfigurations = {
         "cyprien@nixos" = mkHome [ ];
         "cyprien@nixos-work" = mkHome [ ./work/home ];
+        # bob shares nothing with the laptop home profile (home-manager/ is
+        # the KDE/dev desktop), so it is built directly from its own module.
+        "cyprien@bob" = home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          modules = [ ./hosts/bob/home ];
+        };
       };
     };
 }

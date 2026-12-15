@@ -1,0 +1,18 @@
+#custom
+
+Wiimote.A	= BTN_LEFT
+Wiimote.B	= KEY_ESC
+Wiimote.Up	= KEY_PAGEUP
+Wiimote.Down	= KEY_PAGEDOWN
+Wiimote.Left	= KEY_LEFT
+Wiimote.Right	= KEY_RIGHT
+Wiimote.Minus	= KEY_VOLUMEDOWN
+Wiimote.Plus	= KEY_VOLUMEUP
+Wiimote.Home	= KEY_LEFTMETA
+Wiimote.1	= BTN_RIGHT
+Wiimote.2	= KEY_F
+
+Plugin.led.Led1 = 1
+Plugin.led.Led4 = 1
+Plugin.ir_ptr.X	= ABS_X
+Plugin.ir_ptr.Y	= ABS_Y

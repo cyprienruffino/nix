@@ -65,11 +65,14 @@ machine (see [Fresh install setup](#fresh-install-setup)).
 
 After a fresh NixOS install, clone this repo and run these steps once.
 
-The installer-generated `/etc/nixos/hardware-configuration.nix` stays where it
-is — it is the machine-specific source of truth, and `system/configuration.nix`
-imports it from there. That import is what makes every system rebuild need
-`--impure`; the trade-off is that this repo works unmodified on any machine.
-(`/etc/nixos/configuration.nix` becomes dead weight once the flake is in charge.)
+On the laptops, the installer-generated `/etc/nixos/hardware-configuration.nix`
+stays where it is — it is the machine-specific source of truth, and
+`system/laptop.nix` imports it from there. That import is what makes laptop
+system rebuilds need `--impure`; the trade-off is that this repo works
+unmodified on any laptop. (`/etc/nixos/configuration.nix` becomes dead weight
+once the flake is in charge.) bob is the exception: its hardware config is
+tracked in-repo (`hosts/bob/hardware-configuration.nix`), so `.#bob` rebuilds
+are pure.
 
 ### 1. Rebuild the system from the flake
 
@@ -86,6 +89,13 @@ sudo env PATH="$PATH" nixos-rebuild switch --flake .#nixos --impure \
 > **Work machine?** Use `.#nixos-work` instead. The explicit fragment is only
 > needed this first time: the work profile sets the hostname to `nixos-work`,
 > and every later rebuild auto-selects the profile from the hostname.
+
+> **bob (the TV box)?** Use `.#bob`, no `--impure` needed. First partition like
+> the old Arch layout (1G ESP + swap + ext4 root), run `nixos-generate-config`
+> and update `hosts/bob/hardware-configuration.nix` with the new UUIDs. After
+> install: pair the Wiimote, log ProtonVPN/Spotify/Firefox back in, and check
+> `sudo docker ps` on the old system before wiping — containers and /home data
+> are not reproduced (full notes in `hosts/bob/default.nix`).
 
 ### 2. Bootstrap Home Manager
 
@@ -110,10 +120,12 @@ rebuild the system first on a work machine.
 ├── lib/
 │   └── import-dir.nix      # importDir: every module in a directory, for `imports`
 ├── system/
-│   ├── configuration.nix   # System-wide config (sudo required to apply)
+│   ├── configuration.nix   # Core shared by every machine (sudo required to apply)
+│   ├── laptop.nix          # Laptop base: KDE, kernel pin, DisplayLink, fr keymap
 │   └── nix-ld.nix          # Libraries for pip-installed native binaries
 ├── hosts/
-│   └── nixos-work/         # The work laptop: hostname, keyd Copilot-key remap
+│   ├── nixos-work/         # The work laptop: hostname, keyd Copilot-key remap
+│   └── bob/                # The TV box: GNOME+plank, Wiimote, own hardware config & home
 ├── work/                   # Work role, imported only by the *-work outputs
 │   ├── system.nix          # docker
 │   └── home/               # Same layout as home-manager/: packages.nix + packages/, shell/
