@@ -12,6 +12,7 @@
       # repo works on any laptop — the price is that system rebuilds need
       # --impure. See "Fresh install setup" in the README.
       /etc/nixos/hardware-configuration.nix
+      ./aarch64-emulation.nix
     ];
 
   # Latest kernel: 6.18 LTS lacks the SoundWire fallback machine driver this
