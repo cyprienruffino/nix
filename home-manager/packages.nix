@@ -60,6 +60,7 @@
     discord
     signal-desktop
     chromium
+    tor-browser
     gimp
     obsidian
     freetube
